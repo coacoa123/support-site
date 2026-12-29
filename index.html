@@ -1,0 +1,341 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Поддержка</title>
+    <style>
+        /* --- БАЗОВЫЕ НАСТРОЙКИ И СТРОГИЙ СТИЛЬ --- */
+        body, html {
+            margin: 0;
+            padding: 0;
+            width: 100%;
+            height: 100%;
+            overflow: hidden;
+            font-family: 'Georgia', serif; /* Строгий, классический шрифт */
+            color: #f0f0f0;
+            background-color: #121212;
+        }
+
+        /* --- ФОНОВОЕ СЛАЙД-ШОУ --- */
+        .bg-slide {
+            position: absolute;
+            top: 0; left: 0;
+            width: 100%; height: 100%;
+            background-size: cover;
+            background-position: center;
+            opacity: 0;
+            transition: opacity 2s ease-in-out;
+            z-index: 1;
+        }
+        .bg-slide.active { opacity: 1; }
+        .bg-overlay {
+            position: absolute;
+            top: 0; left: 0;
+            width: 100%; height: 100%;
+            background: rgba(10, 10, 15, 0.6); /* Затемнение, чтобы текст читался */
+            z-index: 2;
+        }
+
+        /* --- ЭКРАН ПРИВЕТСТВИЯ (ДЛЯ ЗАПУСКА МУЗЫКИ) --- */
+        #intro-screen {
+            position: absolute;
+            top: 0; left: 0;
+            width: 100%; height: 100%;
+            background: #0a0a0c;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            z-index: 100;
+            transition: opacity 1s ease;
+        }
+        #intro-screen h1 {
+            font-size: 2rem;
+            font-weight: normal;
+            letter-spacing: 2px;
+            margin-bottom: 30px;
+            color: #d4af37; /* Сдержанный золотой акцент */
+        }
+        #start-btn {
+            padding: 15px 40px;
+            font-size: 1rem;
+            font-family: 'Georgia', serif;
+            background: transparent;
+            color: #f0f0f0;
+            border: 1px solid #d4af37;
+            cursor: pointer;
+            letter-spacing: 1px;
+            transition: all 0.3s;
+        }
+        #start-btn:hover {
+            background: #d4af37;
+            color: #0a0a0c;
+        }
+
+        /* --- КОНВЕРТ И АНИМАЦИЯ --- */
+        #main-content {
+            position: relative;
+            width: 100%;
+            height: 100%;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            z-index: 10;
+            opacity: 0;
+            transition: opacity 1s ease;
+        }
+
+        .envelope-wrapper {
+            position: relative;
+            width: 320px;
+            height: 220px;
+            perspective: 1000px;
+            transform: translateY(100vh); /* Начинает лететь снизу */
+            transition: transform 1.5s cubic-bezier(0.25, 1, 0.5, 1);
+        }
+        .envelope-wrapper.fly-in { transform: translateY(0); }
+
+        .envelope-body {
+            width: 100%;
+            height: 100%;
+            background: #2c2c2e;
+            border: 1px solid #444;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.5);
+            position: relative;
+            overflow: hidden;
+        }
+
+        /* Клапан конверта */
+        .envelope-flap {
+            position: absolute;
+            top: 0; left: 0;
+            width: 100%;
+            height: 50%;
+            background: #3a3a3c;
+            clip-path: polygon(0 0, 100% 0, 50% 100%);
+            transform-origin: top;
+            transition: transform 1s ease;
+            z-index: 5;
+        }
+        .envelope-flap.open {
+            transform: rotateX(180deg);
+            z-index: 1;
+        }
+
+        /* Письмо внутри */
+        .letter {
+            position: absolute;
+            bottom: 10px;
+            left: 10px;
+            width: calc(100% - 20px);
+            height: calc(100% - 20px);
+            background: #f5f5f0; /* Цвет плотной бумаги */
+            color: #1a1a1a;
+            padding: 20px;
+            box-sizing: border-box;
+            transition: transform 1s ease 0.5s; /* Задержка, чтобы открылся клапан */
+            z-index: 2;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            box-shadow: 0 0 10px rgba(0,0,0,0.2);
+        }
+        .letter.rise-up {
+            transform: translateY(-180px) scale(1.1);
+            z-index: 20;
+            height: 400px; /* Увеличивается при открытии */
+            width: 500px;
+            max-width: 90vw;
+            overflow-y: auto;
+        }
+
+        .letter-text {
+            font-size: 1.1rem;
+            line-height: 1.6;
+            text-align: center;
+            color: #333;
+        }
+        .letter-author {
+            font-style: italic;
+            text-align: right;
+            color: #666;
+            margin-top: 15px;
+            font-size: 0.9rem;
+        }
+        
+        .video-container {
+            width: 100%;
+            aspect-ratio: 16/9;
+            margin-bottom: 15px;
+        }
+        .video-container iframe {
+            width: 100%;
+            height: 100%;
+            border: none;
+        }
+
+        /* Кнопка "Следующее сообщение" */
+        .next-btn {
+            margin-top: 20px;
+            padding: 10px 20px;
+            background: #1a1a1a;
+            color: #d4af37;
+            border: 1px solid #1a1a1a;
+            cursor: pointer;
+            font-family: 'Georgia', serif;
+            align-self: center;
+            transition: 0.3s;
+        }
+        .next-btn:hover { background: #d4af37; color: #1a1a1a; }
+        .next-btn.hidden { display: none; }
+
+        /* Скроллбар для письма */
+        .letter::-webkit-scrollbar { width: 5px; }
+        .letter::-webkit-scrollbar-track { background: #e0e0e0; }
+        .letter::-webkit-scrollbar-thumb { background: #888; }
+
+    </style>
+</head>
+<body>
+
+    <!-- Фоновые фото (замените src на свои) -->
+    <div class="bg-slide active" style="background-image: url('images/bg1.jpg');"></div>
+    <div class="bg-slide" style="background-image: url('images/bg2.jpg');"></div>
+    <div class="bg-slide" style="background-image: url('images/bg3.jpg');"></div>
+    <div class="bg-overlay"></div>
+
+    <!-- Музыка -->
+    <audio id="bg-music" loop>
+        <source src="audio/music.mp3" type="audio/mpeg">
+    </audio>
+
+    <!-- Экран старта -->
+    <div id="intro-screen">
+        <h1>ДЛЯ ТЕБЯ</h1>
+        <button id="start-btn">ОТКРЫТЬ</button>
+    </div>
+
+    <!-- Основной контент -->
+    <div id="main-content">
+        <div class="envelope-wrapper" id="envelope">
+            <div class="envelope-body">
+                <div class="letter" id="letter">
+                    <div id="message-content">
+                        <!-- Сюда JS будет подставлять текст или видео -->
+                    </div>
+                    <button class="next-btn hidden" id="next-btn">Далее</button>
+                </div>
+            </div>
+            <div class="envelope-flap" id="flap"></div>
+        </div>
+    </div>
+
+    <script>
+        // --- НАСТРОЙКИ СООБЩЕНИЙ ---
+        // Добавляйте сюда свои тексты и видео. 
+        // type: 'text' или 'video'
+        const messages = [
+            {
+                type: 'text',
+                text: 'Привет. Мы знаем, что сейчас непросто. Но мы также знаем, какой ты надежный и сильный. Это просто еще одна задача, которую ты решишь. Мы рядом.',
+                author: '— Твои коллеги'
+            },
+            {
+                type: 'video',
+                // Вставьте ссылку YouTube или Vimeo в формате embed
+                videoUrl: 'https://www.youtube.com/embed/dQw4w9WgXcQ', 
+                text: 'Небольшое видео для поднятия духа.',
+                author: '— Друзья'
+            },
+            {
+                type: 'text',
+                text: 'Каждый человек нуждается в поддержке. Помни, что после самой темной ночи всегда наступает рассвет. Выздоравливай, мы ждем тебя.',
+                author: '— Команда'
+            }
+        ];
+
+        let currentMessage = 0;
+
+        // --- ЛОГИКА ---
+        const introScreen = document.getElementById('intro-screen');
+        const startBtn = document.getElementById('start-btn');
+        const mainContent = document.getElementById('main-content');
+        const music = document.getElementById('bg-music');
+        const envelope = document.getElementById('envelope');
+        const flap = document.getElementById('flap');
+        const letter = document.getElementById('letter');
+        const messageContent = document.getElementById('message-content');
+        const nextBtn = document.getElementById('next-btn');
+
+        // 1. Запуск по клику (обход блокировки автозапуска браузера)
+        startBtn.addEventListener('click', () => {
+            introScreen.style.opacity = '0';
+            setTimeout(() => {
+                introScreen.style.display = 'none';
+                mainContent.style.opacity = '1';
+                music.volume = 0.3; // Тихая громкость
+                music.play();
+                startSlideshow();
+                flyEnvelope();
+            }, 1000);
+        });
+
+        // 2. Слайд-шоу фона
+        function startSlideshow() {
+            const slides = document.querySelectorAll('.bg-slide');
+            let currentSlide = 0;
+            setInterval(() => {
+                slides[currentSlide].classList.remove('active');
+                currentSlide = (currentSlide + 1) % slides.length;
+                slides[currentSlide].classList.add('active');
+            }, 6000); // Смена каждые 6 секунд
+        }
+
+        // 3. Анимация конверта
+        function flyEnvelope() {
+            setTimeout(() => {
+                envelope.classList.add('fly-in');
+                setTimeout(() => {
+                    flap.classList.add('open');
+                    setTimeout(() => {
+                        letter.classList.add('rise-up');
+                        showMessage();
+                    }, 800);
+                }, 1200);
+            }, 500);
+        }
+
+        // 4. Отображение сообщений
+        function showMessage() {
+            const msg = messages[currentMessage];
+            let html = '';
+            
+            if (msg.type === 'video') {
+                html += `<div class="video-container"><iframe src="${msg.videoUrl}" allowfullscreen></iframe></div>`;
+            }
+            if (msg.text) {
+                html += `<div class="letter-text">${msg.text}</div>`;
+            }
+            if (msg.author) {
+                html += `<div class="letter-author">${msg.author}</div>`;
+            }
+            
+            messageContent.innerHTML = html;
+            
+            if (currentMessage < messages.length - 1) {
+                nextBtn.classList.remove('hidden');
+            } else {
+                nextBtn.classList.add('hidden');
+            }
+        }
+
+        nextBtn.addEventListener('click', () => {
+            currentMessage++;
+            showMessage();
+            letter.scrollTop = 0; // Сброс скролла
+        });
+
+    </script>
+</body>
+</html>
