@@ -5,7 +5,6 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
     <title>Поддержка</title>
     <style>
-        /* --- БАЗОВЫЕ НАСТРОЙКИ --- */
         * {
             margin: 0;
             padding: 0;
@@ -42,7 +41,7 @@
             50% { transform: scale(1.1) rotate(2deg); }
         }
 
-        /* --- ЗВЕЗДЫ (ОПТИМИЗИРОВАНО ДЛЯ ТЕЛЕФОНОВ) --- */
+        /* --- ЗВЕЗДЫ --- */
         .stars {
             position: fixed;
             top: 0;
@@ -63,7 +62,7 @@
             50% { opacity: 1; transform: scale(1.3); }
         }
 
-        /* --- СНЕГ (МЕДЛЕННЫЙ, ОПТИМИЗИРОВАН) --- */
+        /* --- СНЕГ --- */
         .snow {
             position: fixed;
             top: 0;
@@ -113,21 +112,21 @@
             z-index: 3;
         }
 
-        /* --- СТАРТОВАЯ СТРАНИЦА (МОЩНАЯ СТИЛИСТИКА) --- */
+        /* --- СТАРТОВАЯ СТРАНИЦА (С ПРОКРУТКОЙ) --- */
         #intro-screen {
-            position: absolute;
+            position: fixed;
             top: 0; left: 0;
             width: 100%; height: 100%;
             background: linear-gradient(135deg, #0a0e27 0%, #1a1f3a 30%, #0d1b2a 60%, #1b2838 100%);
             display: flex;
             flex-direction: column;
-            justify-content: center;
+            justify-content: flex-start;
             align-items: center;
             z-index: 100;
             transition: opacity 1.5s ease;
-            padding: 30px 20px;
-            box-sizing: border-box;
+            padding: 40px 20px 60px;
             overflow-y: auto;
+            -webkit-overflow-scrolling: touch;
         }
 
         #intro-title {
@@ -135,6 +134,7 @@
             font-weight: bold;
             text-align: center;
             margin-bottom: 30px;
+            margin-top: 20px;
             background: linear-gradient(135deg, #6a9bc7 0%, #a0c0e0 50%, #4a7ba7 100%);
             -webkit-background-clip: text;
             -webkit-text-fill-color: transparent;
@@ -142,6 +142,7 @@
             text-shadow: 0 0 30px rgba(106, 155, 199, 0.5);
             letter-spacing: 3px;
             animation: titleGlow 3s ease-in-out infinite;
+            flex-shrink: 0;
         }
 
         @keyframes titleGlow {
@@ -161,6 +162,7 @@
             letter-spacing: 0.5px;
             opacity: 0;
             animation: fadeInUp 1.5s ease forwards 0.5s;
+            flex-shrink: 0;
         }
 
         @keyframes fadeInUp {
@@ -194,6 +196,8 @@
             overflow: hidden;
             opacity: 0;
             animation: fadeInUp 1.5s ease forwards 1s;
+            flex-shrink: 0;
+            margin-bottom: 40px;
         }
 
         #start-btn::before {
@@ -236,19 +240,25 @@
             padding: 20px;
         }
 
-        /* --- КОНВЕРТ --- */
+        /* --- КОНВЕРТ С АНИМАЦИЕЙ УЛЕТА --- */
         .envelope-wrapper {
             position: relative;
             width: min(380px, 90vw);
             height: min(260px, 60vw);
             perspective: 1000px;
             cursor: pointer;
-            transition: transform 0.4s;
+            transition: transform 1.5s cubic-bezier(0.68, -0.55, 0.265, 1.55);
         }
         .envelope-wrapper:hover {
             transform: scale(1.05);
         }
-        .envelope-wrapper.hidden { display: none; }
+        .envelope-wrapper.fly-away {
+            transform: translateY(-150vh) rotate(45deg);
+            pointer-events: none;
+        }
+        .envelope-wrapper.fly-back {
+            transform: translateY(0) rotate(0deg);
+        }
 
         .envelope-body {
             width: 100%;
@@ -283,30 +293,37 @@
 
         /* --- ПИСЬМО --- */
         .letter {
-            position: absolute;
-            bottom: 15px;
-            left: 15px;
-            width: calc(100% - 30px);
-            height: calc(100% - 30px);
+            position: fixed;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%) scale(0);
+            width: min(600px, 95vw);
+            height: min(500px, 85vh);
             background: linear-gradient(135deg, #f8f8f5 0%, #e8e8e3 50%, #f0f0eb 100%);
             color: #1a1a1a;
-            padding: 25px;
+            padding: 30px;
             box-sizing: border-box;
-            transition: all 1.2s ease 0.6s;
-            z-index: 2;
+            transition: all 0.8s cubic-bezier(0.68, -0.55, 0.265, 1.55);
+            z-index: 20;
             display: flex;
             flex-direction: column;
             justify-content: space-between;
-            box-shadow: 0 0 20px rgba(0,0,0,0.4), inset 0 0 10px rgba(0,0,0,0.05);
-            border-radius: 5px;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.6), inset 0 0 10px rgba(0,0,0,0.05);
+            border-radius: 8px;
+            opacity: 0;
+            pointer-events: none;
         }
-        .letter.rise-up {
-            transform: translateY(-200px) scale(1.15);
-            z-index: 20;
-            height: min(500px, 80vh);
-            width: min(600px, 95vw);
+        .letter.show {
+            transform: translate(-50%, -50%) scale(1);
+            opacity: 1;
+            pointer-events: all;
+        }
+
+        .letter-content {
+            flex: 1;
             overflow-y: auto;
-            padding: 30px;
+            -webkit-overflow-scrolling: touch;
+            padding-right: 10px;
         }
 
         .letter-text {
@@ -340,13 +357,14 @@
             border: none;
         }
 
-        /* --- КНОПКИ НАВИГАЦИИ (БОЛЕЕ ЗАМЕТНЫЕ) --- */
+        /* --- КНОПКИ НАВИГАЦИИ --- */
         .nav-buttons {
             display: flex;
             gap: 15px;
             margin-top: 25px;
             justify-content: center;
             flex-wrap: wrap;
+            flex-shrink: 0;
         }
         .nav-btn {
             padding: clamp(12px, 2vw, 16px) clamp(25px, 4vw, 35px);
@@ -371,7 +389,7 @@
 
         /* --- ИНДИКАТОР ПРОГРЕССА --- */
         .progress-indicator {
-            position: absolute;
+            position: fixed;
             bottom: 30px;
             left: 50%;
             transform: translateX(-50%);
@@ -381,6 +399,7 @@
             text-shadow: 0 2px 10px rgba(0,0,0,0.5);
             font-weight: 600;
             white-space: nowrap;
+            z-index: 15;
         }
 
         /* --- КНОПКА МУЗЫКИ --- */
@@ -409,20 +428,19 @@
             box-shadow: 0 8px 30px rgba(74, 123, 167, 0.6);
         }
 
-        .letter::-webkit-scrollbar { width: 10px; }
-        .letter::-webkit-scrollbar-track { background: #e0e0e0; }
-        .letter::-webkit-scrollbar-thumb { background: linear-gradient(135deg, #4a7ba7, #6a9bc7); border-radius: 5px; }
+        .letter-content::-webkit-scrollbar { width: 10px; }
+        .letter-content::-webkit-scrollbar-track { background: #e0e0e0; }
+        .letter-content::-webkit-scrollbar-thumb { background: linear-gradient(135deg, #4a7ba7, #6a9bc7); border-radius: 5px; }
 
         /* --- МОБИЛЬНАЯ АДАПТАЦИЯ --- */
         @media (max-width: 768px) {
             #intro-screen {
-                padding: 20px 15px;
+                padding: 30px 15px 50px;
             }
 
-            .letter.rise-up {
-                transform: translateY(-150px) scale(1.05);
-                height: 85vh;
+            .letter {
                 width: 95vw;
+                height: 85vh;
                 padding: 20px;
             }
 
@@ -444,13 +462,9 @@
 </head>
 <body>
 
-    <!-- Анимированный фон -->
     <div class="animated-bg"></div>
-
-    <!-- Звезды -->
     <div class="stars" id="stars"></div>
 
-    <!-- Фоновые фото -->
     <div class="bg-slide active" style="background-image: url('images/bg1.jpg');"></div>
     <div class="bg-slide" style="background-image: url('images/bg2.jpg');"></div>
     <div class="bg-slide" style="background-image: url('images/bg3.jpg');"></div>
@@ -458,20 +472,16 @@
     <div class="bg-slide" style="background-image: url('images/bg5.jpg');"></div>
     <div class="bg-overlay"></div>
 
-    <!-- Снег -->
     <div class="snow" id="snow"></div>
 
-    <!-- Музыка -->
     <audio id="bg-music" loop>
         <source src="audio/track1.mp3" type="audio/mpeg">
     </audio>
 
-    <!-- Кнопка музыки -->
     <button class="music-toggle" id="music-toggle">🎵</button>
 
-    <!-- Стартовая страница -->
     <div id="intro-screen">
-        <h1 id="intro-title">Танк, здарова!</h1>
+        <h1 id="intro-title">САНЯ, ПРИВЕТ!</h1>
         <div id="intro-text">
             Я собрал для тебя слова поддержки сильных мира сего, это люди родные мне души! Они конечно не в курсе твоего состояния, и они прекрасно поняли, что нужно сказать и написать.<br><br>
             Сам конечно я учусь тому, что бы принимать поддержку, привычка делать самому и прорываться (как ты часто говоришь), чтобы не создавать окружению дискомфорта, и особенно в нынешнем рабочем коллективе. Но мы люди и мы живы, каждый нуждается в общении и поддержки, это естественный процесс роста и развития.<br><br>
@@ -480,28 +490,28 @@
         <button id="start-btn">ПУСК</button>
     </div>
 
-    <!-- Основной контент -->
     <div id="main-content">
         <div class="envelope-wrapper" id="envelope">
             <div class="envelope-body">
-                <div class="letter" id="letter">
-                    <div id="message-content">
-                        <!-- Сюда JS будет подставлять текст или видео -->
-                    </div>
-                    <div class="nav-buttons">
-                        <button class="nav-btn hidden" id="prev-btn">← Назад</button>
-                        <button class="nav-btn hidden" id="next-btn">Следующее →</button>
-                        <button class="nav-btn hidden" id="close-btn">✕ Закрыть</button>
-                    </div>
-                </div>
+                <div class="envelope-flap" id="flap"></div>
             </div>
-            <div class="envelope-flap" id="flap"></div>
         </div>
-        <div class="progress-indicator" id="progress"></div>
     </div>
 
+    <div class="letter" id="letter">
+        <div class="letter-content">
+            <div id="message-content"></div>
+        </div>
+        <div class="nav-buttons">
+            <button class="nav-btn hidden" id="prev-btn">← Назад</button>
+            <button class="nav-btn hidden" id="next-btn">Следующее →</button>
+            <button class="nav-btn" id="close-btn">✕ Закрыть</button>
+        </div>
+    </div>
+
+    <div class="progress-indicator" id="progress"></div>
+
     <script>
-        // --- НАСТРОЙКИ ---
         const messageIds = [1, 2, 3, 4, 5];
         const audioTracks = ['audio/track1.mp3', 'audio/track2.mp3', 'audio/track3.mp3'];
         
@@ -509,7 +519,6 @@
         let currentMessage = 0;
         let currentTrack = 0;
 
-        // --- ЭЛЕМЕНТЫ ---
         const introScreen = document.getElementById('intro-screen');
         const startBtn = document.getElementById('start-btn');
         const mainContent = document.getElementById('main-content');
@@ -524,7 +533,6 @@
         const closeBtn = document.getElementById('close-btn');
         const progress = document.getElementById('progress');
 
-        // --- СОЗДАНИЕ ЗВЕЗД (ОПТИМИЗИРОВАНО) ---
         function createStars() {
             const starsContainer = document.getElementById('stars');
             const isMobile = window.innerWidth <= 768;
@@ -544,7 +552,6 @@
             }
         }
 
-        // --- СОЗДАНИЕ СНЕГА (ОПТИМИЗИРОВАНО) ---
         function createSnow() {
             const snowContainer = document.getElementById('snow');
             const isMobile = window.innerWidth <= 768;
@@ -563,7 +570,6 @@
             }
         }
 
-        // --- ЗАГРУЗКА СООБЩЕНИЙ ---
         async function loadMessages() {
             for (let id of messageIds) {
                 try {
@@ -576,7 +582,6 @@
             }
         }
 
-        // --- УПРАВЛЕНИЕ МУЗЫКОЙ ---
         let isPlaying = false;
         musicToggle.addEventListener('click', () => {
             if (isPlaying) {
@@ -597,7 +602,6 @@
             }
         });
 
-        // --- ЛОГИКА ---
         startBtn.addEventListener('click', () => {
             introScreen.style.opacity = '0';
             setTimeout(() => {
@@ -611,17 +615,18 @@
         });
 
         envelope.addEventListener('click', () => {
-            if (!envelope.classList.contains('opened')) {
-                envelope.classList.add('opened');
+            if (!envelope.classList.contains('fly-away')) {
                 flap.classList.add('open');
                 setTimeout(() => {
-                    letter.classList.add('rise-up');
-                    showMessage();
-                }, 800);
+                    envelope.classList.add('fly-away');
+                    setTimeout(() => {
+                        letter.classList.add('show');
+                        showMessage();
+                    }, 800);
+                }, 1200);
             }
         });
 
-        // --- СЛАЙД-ШОУ ФОНА ---
         function startSlideshow() {
             const slides = document.querySelectorAll('.bg-slide');
             let currentSlide = 0;
@@ -632,7 +637,6 @@
             }, 8000);
         }
 
-        // --- ОТОБРАЖЕНИЕ СООБЩЕНИЙ ---
         function showMessage() {
             const msg = messages[currentMessage];
             let html = '';
@@ -649,7 +653,6 @@
             
             messageContent.innerHTML = html;
             
-            // Обновляем кнопки
             if (currentMessage > 0) {
                 prevBtn.classList.remove('hidden');
             } else {
@@ -662,13 +665,10 @@
                 nextBtn.classList.add('hidden');
             }
             
-            // Всегда показываем кнопку закрыть
-            closeBtn.classList.remove('hidden');
-            
-            // Обновляем прогресс
             progress.textContent = `Сообщение ${currentMessage + 1} из ${messages.length}`;
             
-            letter.scrollTop = 0;
+            const letterContent = document.querySelector('.letter-content');
+            letterContent.scrollTop = 0;
         }
 
         prevBtn.addEventListener('click', () => {
@@ -686,16 +686,16 @@
         });
 
         closeBtn.addEventListener('click', () => {
-            letter.classList.remove('rise-up');
+            letter.classList.remove('show');
             setTimeout(() => {
-                flap.classList.remove('open');
+                envelope.classList.remove('fly-away');
+                envelope.classList.add('fly-back');
                 setTimeout(() => {
-                    envelope.classList.remove('opened');
-                }, 1200);
-            }, 600);
+                    flap.classList.remove('open');
+                }, 800);
+            }, 800);
         });
 
-        // --- ИНИЦИАЛИЗАЦИЯ ---
         createStars();
         createSnow();
         loadMessages();
